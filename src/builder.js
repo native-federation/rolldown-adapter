@@ -62,6 +62,7 @@ export async function runRolldownBuilder(
 
 function watchForChanges(fb, writtenDirs) {
   let running;
+  let closed = false;
   const watcher = createNfWatcher({
     debounceMs: 20,
     onChange: () => {
@@ -84,7 +85,7 @@ function watchForChanges(fb, writtenDirs) {
   async function rebuild() {
     // The watcher reports files saved together one by one, in one turn.
     await Promise.resolve();
-    while (watcher.get().size > 0) {
+    while (!closed && watcher.get().size > 0) {
       const modifiedFiles = [...watcher.get()];
       watcher.clear();
       try {
@@ -99,7 +100,9 @@ function watchForChanges(fb, writtenDirs) {
   }
 
   return async () => {
-    await watcher.close();
+    closed = true;
+    // First, since a rebuild that ends opens watches again.
     await running;
+    await watcher.close();
   };
 }

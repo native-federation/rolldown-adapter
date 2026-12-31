@@ -27,7 +27,7 @@ async function start(t, config, files, options) {
     dev: true,
     ...options,
   });
-  t.after(() => federation.close());
+  ws.open.push(federation);
   return { ws, federation };
 }
 
@@ -95,6 +95,26 @@ test('watch does not build again for what a build wrote', async t => {
   const before = written();
   await sleep(500);
   assert.equal(written(), before);
+});
+
+test('close during a rebuild leaves no watch open', async t => {
+  const rebuilding = Promise.withResolvers();
+  let builds = 0;
+  const plugin = {
+    name: 'rebuilding',
+    buildStart: () => void (++builds > 2 && rebuilding.resolve()),
+  };
+  const { ws, federation } = await start(t, CONFIG, FILES, {
+    watch: true,
+    adapterConfig: { plugins: [plugin] },
+  });
+  assert.equal(builds, 2);
+  ws.write('app/text.js', `export const text = 'two';`);
+  await rebuilding.promise;
+  await federation.close();
+  // Node lets go of a closed watch a moment later. An open one keeps the process alive.
+  await sleep(50);
+  assert.ok(!process.getActiveResourcesInfo().includes('FSEventWrap'));
 });
 
 test('a failed first build throws', async t => {

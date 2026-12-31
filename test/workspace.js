@@ -14,7 +14,11 @@ export const manifest = (name, fields) => JSON.stringify({ name, version: '1.0.0
 /** A workspace on disk, removed when the test ends. */
 export function createWorkspace(t, config, files) {
   const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'nf-rolldown-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const open = [];
+  t.after(async () => {
+    await Promise.all(open.map(builder => builder.close()));
+    fs.rmSync(root, { recursive: true, force: true });
+  });
   const abs = file => path.join(root, file);
   const write = (file, text) => {
     fs.mkdirSync(path.dirname(abs(file)), { recursive: true });
@@ -26,6 +30,7 @@ export function createWorkspace(t, config, files) {
 
   return {
     root,
+    open,
     abs,
     write,
     async init({ outputPath = 'dist', dev = true, plugins } = {}) {
@@ -40,7 +45,7 @@ export function createWorkspace(t, config, files) {
         },
         adapter: createRolldownAdapter({ plugins }, { workspaceRoot: root, dev }),
       });
-      t.after(() => fb.close());
+      open.push(fb);
       return fb;
     },
     published(outputPath = 'dist') {
