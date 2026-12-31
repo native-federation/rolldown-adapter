@@ -202,26 +202,16 @@ test('an aborted build stops, and the next one is whole', async t => {
 });
 
 for (const dev of [true, false]) {
-  test(`JSX and TypeScript files share what they compile to, dev: ${dev}`, async t => {
+  test(`JSX files share what they compile to, dev: ${dev}`, async t => {
     const ws = createWorkspace(
       t,
-      {
-        name: 'app',
-        exposes: { './App': './app.jsx' },
-        shared: { packages: { react: {}, 'only-types': {} } },
-      },
+      { name: 'app', exposes: { './App': './app.jsx' }, shared: { packages: { react: {} } } },
       {
         'node_modules/react/package.json': manifest('react', {}),
         'node_modules/react/index.js': `exports.name = 'react';`,
-        'node_modules/react/jsx-runtime.js': `
-          exports.jsx = (type, props) => type(props);`,
-        'node_modules/only-types/package.json': manifest('only-types', {}),
-        'node_modules/only-types/index.js': '',
-        'app.jsx': `import { Text } from './text.js'; export const run = () => <Text value="jsx" />;`,
-        'text.tsx': `
-          import type { T } from 'only-types';
-          enum Kind { Text = 'text' }
-          export const Text = ({ value }: { value: T }) => [Kind.Text, value];`,
+        'node_modules/react/jsx-runtime.js': `exports.jsx = (type, props) => type(props);`,
+        'app.jsx': `import { Text } from './text.jsx'; export const run = () => <Text value="jsx" />;`,
+        'text.jsx': `export const Text = ({ value }) => ['text', value];`,
       }
     );
     await (await ws.init({ dev })).build();
@@ -233,6 +223,15 @@ for (const dev of [true, false]) {
     assert.deepEqual(ws.run(), ['text', 'jsx']);
   });
 }
+
+test('a TypeScript file fails the build, also without any types in it', async t => {
+  const ws = createWorkspace(
+    t,
+    { name: 'app', exposes: { './App': './app.js' } },
+    { 'app.js': `export { run } from './run.ts';`, 'run.ts': `export const run = () => 1;` }
+  );
+  await assert.rejects((await ws.init()).build(), /TypeScript is not supported: .*run\.ts/);
+});
 
 test('a plugin cannot pull a shared package into the bundle', async t => {
   const ws = createWorkspace(t, CONFIG, FILES);

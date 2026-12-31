@@ -78,17 +78,3 @@ test('a JSX file imports what the compiler adds', t => {
   const file = fileWith(t, `export const A = () => <><p /></>;`, 'a.jsx');
   assert.deepEqual(analyzer.imports(file), [{ specifier: 'react/jsx-runtime', kind: 'value' }]);
 });
-
-test('a TypeScript file: types are no imports, and `./b.js` can be `b.ts`', t => {
-  const file = fileWith(
-    t,
-    `import type { T } from 'types'; export type { T }; export type * from './t.js'; export * from './b.js';`,
-    'a.ts'
-  );
-  const b = path.join(path.dirname(file), 'b.ts');
-  fs.writeFileSync(b, `export const b = 1;`);
-  assert.deepEqual(analyzer.imports(file), [{ specifier: './b.js', kind: 'value' }]);
-  assert.equal(analyzer.onlyForwards(file), true);
-  assert.deepEqual(analyzer.exports(file), [{ name: 'T', type: true }, { star: './b.js' }]);
-  assert.equal(analyzer.resolver()('./b.js', file), b);
-});

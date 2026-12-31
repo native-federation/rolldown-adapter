@@ -21,7 +21,6 @@ export async function runRolldownBuilder(
     cachePath,
     dev = false,
     watch = false,
-    analyzer = rolldownAnalyzer(),
     adapterConfig,
   }
 ) {
@@ -35,7 +34,7 @@ export async function runRolldownBuilder(
       entryPoints,
       cacheRoot,
       dev,
-      analyzer,
+      analyzer: rolldownAnalyzer(),
     },
     adapter: createRolldownAdapter(adapterConfig, { workspaceRoot: root, dev }),
   });

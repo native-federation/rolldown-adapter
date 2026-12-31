@@ -65,11 +65,9 @@ export const rolldownAnalyzer = () => async () => ({
     );
     return module.staticExports
       .flatMap(({ entries }) => entries)
-      .filter(({ importName, isType }) => !(isType && importName.kind === 'AllButDefault'))
-      .map(({ moduleRequest, importName, exportName, localName, isType }) => {
+      .map(({ moduleRequest, importName, exportName, localName }) => {
         if (importName.kind === 'AllButDefault') return { star: moduleRequest.value };
         const name = exportName.kind === 'Default' ? 'default' : exportName.name;
-        if (isType) return { name, type: true };
         if (moduleRequest) {
           return { name, from: moduleRequest.value, imported: importedName(importName) };
         }
@@ -83,18 +81,18 @@ export const rolldownAnalyzer = () => async () => ({
 
   onlyForwards(file) {
     if (!isScript(file)) return false;
-    const { program, errors } = parse(file, compiled(file));
+    const { program, errors } = parse(file);
     return errors.length === 0 && program.body.every(isForward);
   },
 });
 
 const isFile = file => fs.statSync(file, { throwIfNoEntry: false })?.isFile() ?? false;
-const isScript = file => /\.[mc]?[jt]sx?$/.test(file) && isFile(file);
+const isScript = file => /\.([mc]?js|jsx)$/.test(file) && isFile(file);
 
-// JSX brings imports of its own and types disappear, so look at what the bundler sees.
+// JSX brings imports of its own, which only the compiled file has.
 function compiled(file) {
   const text = fs.readFileSync(file, 'utf8');
-  return /(ts|x)$/.test(file) ? transformSync(file, text, { tsconfig: false }).code || text : text;
+  return file.endsWith('.jsx') ? transformSync(file, text, { tsconfig: false }).code || text : text;
 }
 
 function parse(file, text = fs.readFileSync(file, 'utf8')) {

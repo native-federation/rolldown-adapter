@@ -23,6 +23,8 @@ export function federationPlugin(bareImports, resolveMappingImport) {
       return mapped ? leaveBare(mapped, kind) : found;
     },
     load(id) {
+      // Rolldown would compile it, while the analyzer does not read what it imports.
+      if (/\.[mc]?tsx?$/.test(id)) throw new Error(`TypeScript is not supported: ${id}`);
       if (id.startsWith(NAMESPACE)) {
         const from = JSON.stringify(id.slice(NAMESPACE.length));
         return { code: `import * as ns from ${from}; export { ns };`, moduleType: 'js' };
