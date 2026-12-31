@@ -7,16 +7,15 @@ The [Rolldown](https://rolldown.rs) adapter for [Native Federation](https://nati
 
 ## Try it
 
-With Node 22.15 or newer and [pnpm](https://pnpm.io):
-
-```sh
-pnpm install
-pnpm example
-```
-
-Open http://localhost:3000. The page is a shell that loads a React component from a remote; both use the same copy of React. The code is in [`example/`](example).
+The [playground](https://github.com/native-federation/playground/tree/main/rolldown) has a small example: a shell that loads a React component from a remote.
 
 ## Use it
+
+Needs Node 22.15 or newer. Until it is on npm, install it from GitHub:
+
+```sh
+pnpm add -D @softarc/native-federation@5.0.0-next.8 github:native-federation/rolldown-adapter
+```
 
 Say what the app exposes and shares in `federation.config.mjs`:
 

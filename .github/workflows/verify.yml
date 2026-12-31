@@ -27,9 +27,6 @@ jobs:
       - name: Test OK
         run: pnpm test
 
-      - name: Example OK
-        run: pnpm --dir example exec node build.js
-
       - name: Audit OK
         run: pnpm audit --audit-level high
 

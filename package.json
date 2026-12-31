@@ -17,8 +17,7 @@
   "packageManager": "pnpm@12.21.0",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
-    "format": "prettier --check .",
-    "example": "pnpm --dir example start"
+    "format": "prettier --check ."
   },
   "dependencies": {
     "rolldown": "~1.6.0"
