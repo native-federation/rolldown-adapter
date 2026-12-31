@@ -67,15 +67,6 @@ The [orchestrator](https://github.com/native-federation/orchestrator) loads the 
 
 `runRolldownBuilder` returns `{ federationInfo, externals, close }`. To run core yourself, use `createRolldownAdapter` and `rolldownAnalyzer`.
 
-### Limits
-
-- **JSX** only in `.jsx` files, with React's automatic runtime.
-- **CSS** needs a plugin, since Rolldown bundles none.
-- **Workers:** `new Worker(new URL('./worker.js', import.meta.url))` does not build the worker.
-- **A package that needs a plugin** cannot be shared: leave it out with `.skip([...])`.
-- **Imports that only a plugin brings in** (a `.vue` or `.mdx` file, an injected or redirected import) are not shared: the app gets a copy of its own.
-- **Watch** does not see changes in a package linked into `node_modules`.
-
 ## Develop
 
 `src/` is what ships; there is no build step. `pnpm test` and `pnpm format` have to pass.
