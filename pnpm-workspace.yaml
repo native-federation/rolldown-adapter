@@ -1,0 +1,6 @@
+packages:
+  - example
+# Released together with this package.
+minimumReleaseAgeExclude:
+  - '@softarc/native-federation'
+  - '@softarc/native-federation-orchestrator'

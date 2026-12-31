@@ -1,0 +1,40 @@
+{
+  "name": "@softarc/native-federation-rolldown",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Rolldown adapter for Native Federation.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://native-federation.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/native-federation/rolldown-adapter.git"
+  },
+  "bugs": "https://github.com/native-federation/rolldown-adapter/issues",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "format": "prettier --check .",
+    "example": "pnpm --dir example start"
+  },
+  "dependencies": {
+    "rolldown": "~1.6.0"
+  },
+  "peerDependencies": {
+    "@softarc/native-federation": "5.0.0-next.8"
+  },
+  "devDependencies": {
+    "@softarc/native-federation": "5.0.0-next.8",
+    "prettier": "^3.10.2"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src"
+  ]
+}
