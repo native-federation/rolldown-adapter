@@ -1,6 +1,6 @@
 # @softarc/native-federation-rolldown
 
-The [Rolldown](https://rolldown.rs) adapter for [Native Federation](https://native-federation.com): micro frontends on ES modules and import maps. Plain JavaScript, without TypeScript: for apps written in JavaScript, with or without JSX.
+The [Rolldown](https://rolldown.rs) adapter for [Native Federation](https://native-federation.com): micro frontends on ES modules and import maps. For apps in plain JavaScript, with or without JSX.
 
 > [!NOTE]
 > An early version for the prereleases of core 5, not on npm yet. It needs core `5.0.0-next.8`, exactly.
@@ -27,6 +27,12 @@ export default withNativeFederation({
   exposes: { './widget': './src/widget.jsx' },
   shared: fromPackageJson('package.json', { singleton: true, strictVersion: true }),
 });
+```
+
+To share a folder of your own as well, name its entry file:
+
+```js
+sharedMappings: { packages: { '@org/lib': { entries: { '@org/lib': 'lib/index.js' } } } },
 ```
 
 And build it with a small script:
@@ -63,7 +69,6 @@ The [orchestrator](https://github.com/native-federation/orchestrator) loads the 
 
 ### Limits
 
-- **TypeScript** is not supported: a `.ts` file fails the build, and no tsconfig is read, so there is no `fromTsConfig`. To share a folder, name its entry file in the config: `sharedMappings: { packages: { '@org/lib': { entries: { '@org/lib': 'lib/index.js' } } } }`.
 - **JSX** only in `.jsx` files, with React's automatic runtime.
 - **CSS** needs a plugin, since Rolldown bundles none.
 - **Workers:** `new Worker(new URL('./worker.js', import.meta.url))` does not build the worker.
